@@ -224,7 +224,7 @@ function abrirVisor(h, i = 0) {
   vp.innerHTML = h.fotos.map((f, k) => `<figure><img src="${f}" alt="${h.nombre}, foto ${k + 1}" width="1100" height="825" draggable="false"></figure>`).join('');
   $$('img', vp).forEach(cargaSuave);
   $('#visorTit').textContent = h.nombre;
-  $('#visorElegir span').textContent = h.id === 'chacra' ? 'Consultar fechas' : 'Ver fechas';
+  $('#visorElegir span').textContent = h.id === 'chacra' ? 'Consultar fechas' : h.id === 'gal' ? 'Ver noches libres' : 'Ver fechas';
   visor.hidden = false;
   vScrollY = scrollY; document.body.style.cssText = `position:fixed;top:-${vScrollY}px;left:0;right:0;width:100%`;
   pintarFijo();
@@ -242,7 +242,7 @@ $('#visorX').addEventListener('click', cerrarVisor);
 visor.addEventListener('click', e => { if (e.target === visor || e.target.tagName === 'FIGURE') cerrarVisor(); });
 $('#visorPrev').addEventListener('click', () => vp.scrollBy({ left: -vp.clientWidth, behavior: 'smooth' }));
 $('#visorNext').addEventListener('click', () => vp.scrollBy({ left: vp.clientWidth, behavior: 'smooth' }));
-$('#visorElegir').addEventListener('click', () => { const id = vHab.id; cerrarVisor(); elegirHab(id); $('.cal').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: celu() ? 'start' : 'center' }); });
+$('#visorElegir').addEventListener('click', () => { const id = vHab.id; cerrarVisor(); if (id !== 'gal') elegirHab(id); $('.cal').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: celu() ? 'start' : 'center' }); });
 addEventListener('keydown', e => {
   if (visor.hidden) return;
   if (e.key === 'Escape') cerrarVisor();
@@ -276,6 +276,64 @@ vp.addEventListener('pointerdown', e => {
     const u = () => { cont.style.scrollSnapType = ''; removeEventListener('pointermove', m); removeEventListener('pointerup', u); };
     addEventListener('pointermove', m); addEventListener('pointerup', u);
   });
+})();
+
+/* ---------- GALERÍA de la chacra por lugar ---------- */
+(function galeria() {
+  const G = [
+    { id: 'pileta', nombre: 'Pileta', n: 8 },
+    { id: 'casa', nombre: 'La casa', n: 9 },
+    { id: 'desayuno', nombre: 'Desayuno', n: 7 },
+    { id: 'parque', nombre: 'Parque', n: 8 },
+    { id: 'noche', nombre: 'De noche', n: 9 },
+  ];
+  const chips = $('#galChips'), mos = $('#galMosaico'), ver = $('#galVer');
+  let act = 0;
+  chips.innerHTML = G.map((g, i) => `<button class="gal__chip" role="tab" aria-selected="${!i}" data-i="${i}">${g.nombre} <small>${g.n}</small></button>`).join('');
+  const pintar = () => {
+    const g = G[act], n = celu() ? g.n : 5;
+    mos.innerHTML = Array.from({ length: n }, (_, k) => `<button class="gal__f" type="button" data-k="${k}" aria-label="${g.nombre}, foto ${k + 1}"><img src="img/casa/${g.id}-${k + 1}-t.webp" alt="" loading="lazy" decoding="async" draggable="false"></button>`).join('');
+    $$('img', mos).forEach(cargaSuave);
+    ver.textContent = `Ver las ${g.n} fotos de ${g.nombre.toLowerCase()}`;
+    mos.scrollLeft = 0;
+    $$('.gal__chip', chips).forEach((b, i) => b.setAttribute('aria-selected', String(i === act)));
+  };
+  const abrir = k => { const g = G[act]; abrirVisor({ id: 'gal', nombre: g.nombre, n: g.n, fotos: Array.from({ length: g.n }, (_, i) => `img/casa/${g.id}-${i + 1}.webp`) }, k); };
+  chips.addEventListener('click', e => { const b = e.target.closest('.gal__chip'); if (!b) return; act = +b.dataset.i; pintar(); });
+  let movio = false;
+  mos.addEventListener('click', e => { if (movio) { movio = false; return; } const f = e.target.closest('.gal__f'); if (f) abrir(+f.dataset.k); });
+  ver.addEventListener('click', () => abrir(0));
+  // arrastre con mouse en la fila del celu / tablet
+  mos.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || mos.scrollWidth <= mos.clientWidth) return;
+    e.preventDefault();
+    const x0 = e.clientX, s0 = mos.scrollLeft; movio = false; mos.style.scrollSnapType = 'none';
+    const m = ev => { const dx = ev.clientX - x0; if (Math.abs(dx) > 5) movio = true; mos.scrollLeft = s0 - dx; };
+    const u = () => { mos.style.scrollSnapType = ''; removeEventListener('pointermove', m); removeEventListener('pointerup', u); };
+    addEventListener('pointermove', m); addEventListener('pointerup', u);
+  });
+  let ancho = celu();
+  addEventListener('resize', () => { if (celu() !== ancho) { ancho = celu(); pintar(); } });
+  pintar();
+})();
+
+/* ---------- CÓMO LLEGAR: mapa real con el escudo, anclado a la chacra ---------- */
+(function llegar() {
+  const caja = $('#mapaReal'); if (!caja) return;
+  const POS = [-34.838387, -54.826949];
+  const cargar = () => new Promise((ok, mal) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const sc = document.createElement('script'); sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc);
+  });
+  const armar = () => {
+    const L = window.L, tactil = matchMedia('(pointer: coarse)').matches;
+    const mapa = L.map(caja, { center: [-34.862, -54.838], zoom: 13, scrollWheelZoom: false, dragging: !tactil, tap: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mapa);
+    const icono = L.divIcon({ className: '', html: `<div class="pin-b"><div class="pin-b__c"><svg viewBox="10 6 324 228" aria-hidden="true"><path d="${window.BERE.escudo}" fill-rule="evenodd"/></svg></div></div>`, iconSize: [58, 70], iconAnchor: [29, 70] });
+    L.marker(POS, { icon: icono, title: 'Hotel Chacra Bereshit', keyboard: false }).addTo(mapa);
+  };
+  const io3 = new IntersectionObserver(es => { if (es[0].isIntersecting) { io3.disconnect(); cargar().then(armar).catch(() => { caja.innerHTML = '<iframe title="Mapa" style="border:0;width:100%;height:100%" loading="lazy" src="https://www.google.com/maps?q=-34.838387,-54.826949&z=13&output=embed"></iframe>'; }); } }, { rootMargin: '400px' });
+  io3.observe(caja);
 })();
 
 /* =========================================================
