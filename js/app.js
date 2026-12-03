@@ -327,7 +327,7 @@ vp.addEventListener('pointerdown', e => {
   });
   const armar = () => {
     const L = window.L, tactil = matchMedia('(pointer: coarse)').matches;
-    const mapa = L.map(caja, { center: [-34.862, -54.838], zoom: 13, scrollWheelZoom: false, dragging: !tactil, tap: false });
+    const mapa = L.map(caja, { center: [-34.846, -54.832], zoom: 13, scrollWheelZoom: false, dragging: !tactil, tap: false });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mapa);
     const icono = L.divIcon({ className: '', html: `<div class="pin-b"><div class="pin-b__c"><svg viewBox="10 6 324 228" aria-hidden="true"><path d="${window.BERE.escudo}" fill-rule="evenodd"/></svg></div></div>`, iconSize: [58, 70], iconAnchor: [29, 70] });
     L.marker(POS, { icon: icono, title: 'Hotel Chacra Bereshit', keyboard: false }).addTo(mapa);
