@@ -68,8 +68,9 @@ $$('main section:not(.hero) .rv, .floreo, #juego').forEach((el, i) => { el.style
 
 /* ---------- Botón fijo Reservar: aparece pasando el hero, se va en la cuenta ---------- */
 const fijo = $('#reservarFijo');
-let enHero = true, enCuenta = false, enPie = false;
-const pintarFijo = () => fijo.classList.toggle('ve', !enHero && !enCuenta && !enPie && !document.body.style.position);
+let enHero = true, enCuenta = false, enPie = false, enCarpa = false;
+const pintarFijo = () => fijo.classList.toggle('ve', !enHero && !enCuenta && !enPie && !enCarpa && !document.body.style.position);
+new IntersectionObserver(es => { enCarpa = es[0].isIntersecting; pintarFijo(); }, { rootMargin: '-15% 0px -15% 0px' }).observe($('#carpa'));
 new IntersectionObserver(es => { enPie = es[0].isIntersecting; pintarFijo(); }).observe($('.pie'));
 new IntersectionObserver(es => { enHero = es[0].intersectionRatio > 0.35; pintarFijo(); }, { threshold: [0, 0.35, 1] }).observe(hero);
 new IntersectionObserver(es => { enCuenta = es[0].isIntersecting; pintarFijo(); }, { rootMargin: '-25% 0px -25% 0px' }).observe($('#noches'));
@@ -305,7 +306,7 @@ const PASOS = [
     { id: 'otra', ic: 'otra', nom: 'Otra celebración', corto: 'Celebración', foto: 'ev-otro' } ] },
   { id: 'inv', t: '¿Cuántos son?', s: 'Cada farol que se prende es una mesa más.', ops: [
     { id: '30', b: '30', nom: 'Hasta 30', faroles: 3 }, { id: '60', b: '60', nom: 'Hasta 60', faroles: 6 },
-    { id: '120', b: '120', nom: 'Hasta 120', faroles: 11 }, { id: '200', b: '200+', nom: 'Más de 150', faroles: 16 } ] },
+    { id: '120', b: '120', nom: 'Hasta 120', faroles: 11 }, { id: '150', b: '150+', nom: 'Más de 150', faroles: 16 } ] },
   { id: 'dormir', t: '¿Se quedan a dormir?', s: 'La casa se prende con los que duermen.', ops: [
     { id: 'toda', ic: 'casa', nom: 'Toda la chacra', sub: 'hasta 30 personas', luces: 6 },
     { id: 'algunos', ic: 'algunos', nom: 'Algunos', sub: 'los novios, la familia', luces: 3 },
@@ -331,7 +332,7 @@ $('#faroles').innerHTML = XS.map((x, i) => {
   $('#guirnalda').innerHTML = h;
 })();
 $$('.casa__ventanas path').forEach((v, i) => v.style.setProperty('--d', `${i * 120}ms`));
-const encuadre = () => { $('.escena__svg').setAttribute('viewBox', celu() ? '150 90 850 510' : '0 0 1000 600'); $('#cartel').setAttribute('transform', celu() ? 'translate(600 560) scale(1.3)' : 'translate(640 562)'); };
+const encuadre = () => { $('.escena__svg').setAttribute('viewBox', celu() ? '-10 96 1010 504' : '0 0 1000 600'); $('#cartel').setAttribute('transform', celu() ? 'translate(600 560) scale(1.3)' : 'translate(640 562)'); };
 encuadre(); addEventListener('resize', encuadre);
 
 function pintarPaso() {
@@ -389,6 +390,7 @@ function aplicar(cambio) {
   const msg = `¡Hola! Armé mi evento en la web de Bereshit y quiero consultar:\n• ${t ? t.nom : 'Evento'}\n• Invitados: ${inv ? inv.nom.toLowerCase() : 'a definir'}\n• Alojamiento: ${d ? d.nom + (d.sub ? ` (${d.sub})` : '') : 'a definir'}\n• Mes: ${m ? m.nom : 'a definir'}\n¿Qué fechas tienen libres y qué presupuesto manejan?`;
   cta.href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
   cta.classList.toggle('late', completo && !reduce);
+  cta.setAttribute('aria-disabled', t ? 'false' : 'true');
   $('#ayuda').textContent = completo ? 'Así queda tu noche. Consultala por WhatsApp.' : 'Tocá una ficha o arrastrala a la carpa';
 }
 

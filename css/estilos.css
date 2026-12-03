@@ -104,7 +104,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .estructura path:nth-child(2){transition-delay:.3s}.estructura path:nth-child(3){transition-delay:.6s}
 .juego.visto .estructura path{stroke-dashoffset:0}
 .farol-g line{stroke:#0B0D16;stroke-width:1.5}
-.farol-g use{fill:#3B3F55;stroke:#8C7B66;stroke-width:1;transition:fill .4s ease var(--d,0s)}
+.farol-g{opacity:.5;transition:opacity .4s ease var(--d,0s)}.farol-g.on{opacity:1}
+.farol-g use{fill:#2A2A30;stroke:#6E6152;stroke-width:1;transition:fill .4s ease var(--d,0s)}
 .farol-g .farol__trama{stroke:#6d5f4f;stroke-width:1}
 .farol-g .halo{fill:url(#brillo);opacity:0;transition:opacity .5s ease var(--d,0s)}
 .farol-g.on use{fill:var(--farol);stroke:#C9782A}
@@ -199,8 +200,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   .hb__palabra{font-size:clamp(52px,16.5vw,72px)}
   .hb__def{font-size:20px}
   .hb__acep{grid-template-columns:1fr;position:relative}
-  .acep{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s linear .9s}
-  .acep.on{opacity:1;visibility:visible;transition:opacity .9s ease,visibility 0s}
+  .acep{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+  .acep.on{opacity:1;visibility:visible;transition:opacity .6s ease .45s,visibility 0s linear .45s}
   .acep:nth-child(2),.acep:nth-child(3){display:none!important}
   .acep--m{display:grid!important}
   .acep p{font-size:21px}
@@ -254,13 +255,13 @@ img.carga{opacity:0;transition:opacity .45s ease}img.carga.ok{opacity:1}
 .hab__info h3{margin:0;font:700 18px/1.2 var(--tit)}
 .hab__spec{margin:0;color:var(--tinta2);font-size:14.5px;line-height:1.45}
 .hab__precio{margin:4px 0 0;font-size:15px}.hab__precio b{font-size:18px}
-.hab__aviso{margin:0;color:var(--colorado-osc);font-weight:600;font-size:14px;min-height:1.4em}
+.hab__aviso{margin:0;color:var(--colorado-osc);font-weight:600;font-size:14px;line-height:1.4;height:1.4em;overflow:hidden}
 .hab__acc{margin-top:auto;padding-top:8px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .hab__btn{min-height:44px;padding:0 18px;border:1.5px solid var(--colorado);background:#fff;color:var(--colorado);font:700 14.5px var(--txt)}
 .hab.elegida .hab__btn{background:var(--colorado);color:#fff}
 .hab__ver{min-height:44px;background:none;border:0;padding:0;font:600 14.5px var(--txt);text-decoration:underline;text-underline-offset:4px;color:var(--tinta)}
 .hab--chacra{background:var(--colorado);color:#fff;box-shadow:none}
-.hab--chacra .hab__spec{color:#F6DCD7}.hab--chacra .hab__aviso{color:#FFE2B5}
+.hab--chacra .hab__spec{color:#F6DCD7}.hab--chacra .hab__aviso{color:#fff}
 .hab--chacra .hab__btn{border-color:#fff;background:transparent;color:#fff}
 .hab--chacra.elegida{box-shadow:0 0 0 3px var(--tinta)}
 .hab--chacra.elegida .hab__btn{background:#fff;color:var(--colorado)}
@@ -293,9 +294,9 @@ img.carga{opacity:0;transition:opacity .45s ease}img.carga.ok{opacity:1}
 .ticket__nota{margin:0;color:#A89E95;font-size:13.5px}
 
 /* botón fijo Reservar */
-.reservar-fijo{position:fixed;z-index:40;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;min-height:54px;padding:0 26px;background:var(--colorado);color:#fff;text-decoration:none;font:700 15px var(--txt);letter-spacing:.06em;box-shadow:0 10px 30px rgba(27,23,22,.28);transform:translateY(140%);transition:transform .45s var(--ease)}
+.reservar-fijo{position:fixed;z-index:40;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;min-height:54px;padding:0 26px;background:var(--colorado);color:#fff;text-decoration:none;font:700 15px var(--txt);letter-spacing:.06em;box-shadow:0 10px 30px rgba(27,23,22,.28);transform:translateY(140%);opacity:0;visibility:hidden;transition:transform .45s var(--ease),opacity .3s,visibility 0s linear .45s}
 .reservar-fijo::after{content:"";position:absolute;inset:5px;border:1.5px solid rgba(255,255,255,.75)}
-.reservar-fijo.ve{transform:none}
+.reservar-fijo.ve{transform:none;opacity:1;visibility:visible;transition:transform .45s var(--ease),opacity .3s,visibility 0s}
 
 /* visor */
 .visor{position:fixed;inset:0;z-index:95;background:#14100F;color:#fff;display:grid;grid-template-rows:auto 1fr auto}
